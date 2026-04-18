@@ -8,18 +8,20 @@
         body { font-family: sans-serif; background: var(--tg-theme-bg-color); color: var(--tg-theme-text-color); text-align: center; padding: 20px; }
         .btn { background: var(--tg-theme-button-color); color: white; border: none; padding: 15px; width: 100%; border-radius: 10px; margin: 10px 0; font-weight: bold; font-size: 16px; }
         .card { background: var(--tg-theme-secondary-bg-color); padding: 15px; border-radius: 10px; margin-bottom: 20px; border: 1px solid rgba(0,0,0,0.1); }
+        /* Скрываем админку по умолчанию */
+        #admin-section { display: none; margin-top: 40px; border-top: 1px solid #ccc; padding-top: 20px; }
     </style>
 </head>
 <body>
     <div class="card">
-        <h3>Мій Навчальний Бот 🎓</h3>
-        <p>Натисніть на кнопку, щоб отримати інформацію в чаті</p>
+        <h3 id="view-title">Навчальний кабінет 🎓</h3>
+        <p>Оберіть дію:</p>
     </div>
 
     <button class="btn" onclick="send('my_balance')">💰 Мій Баланс</button>
     <button class="btn" onclick="send('my_schedule')">📅 Мій Розклад</button>
     
-    <div style="margin-top: 40px; border-top: 1px solid #ccc; pt-20px">
+    <div id="admin-section">
         <p><small>Панель вчителя:</small></p>
         <button class="btn" style="background: #31b545;" onclick="send('admin_list')">📋 Список учнів</button>
     </div>
@@ -27,7 +29,13 @@
     <script>
         const tg = window.Telegram.WebApp;
         tg.expand();
-        tg.ready();
+
+        // Проверяем роль из ссылки
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('role') === 'admin') {
+            document.getElementById('admin-section').style.display = 'block';
+            document.getElementById('view-title').innerText = 'Панель керування 🛠';
+        }
 
         function send(action) {
             tg.sendData(action); 
