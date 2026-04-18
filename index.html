@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        body { font-family: sans-serif; background: var(--tg-theme-bg-color); color: var(--tg-theme-text-color); text-align: center; padding: 20px; }
+        .btn { background: var(--tg-theme-button-color); color: white; border: none; padding: 15px; width: 100%; border-radius: 10px; margin: 10px 0; font-weight: bold; font-size: 16px; }
+        .card { background: var(--tg-theme-secondary-bg-color); padding: 15px; border-radius: 10px; margin-bottom: 20px; border: 1px solid rgba(0,0,0,0.1); }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h3>Мій Навчальний Бот 🎓</h3>
+        <p>Натисніть на кнопку, щоб отримати інформацію в чаті</p>
+    </div>
+
+    <button class="btn" onclick="send('my_balance')">💰 Мій Баланс</button>
+    <button class="btn" onclick="send('my_schedule')">📅 Мій Розклад</button>
+    
+    <div style="margin-top: 40px; border-top: 1px solid #ccc; pt-20px">
+        <p><small>Панель вчителя:</small></p>
+        <button class="btn" style="background: #31b545;" onclick="send('admin_list')">📋 Список учнів</button>
+    </div>
+
+    <script>
+        const tg = window.Telegram.WebApp;
+        tg.expand();
+        tg.ready();
+
+        function send(action) {
+            tg.sendData(action); 
+        }
+    </script>
+</body>
+</html>
