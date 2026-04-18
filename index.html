@@ -12,87 +12,86 @@
             --sec: var(--tg-theme-secondary-bg-color, #f4f4f4);
         }
         body { font-family: sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 15px; }
-        .card { background: var(--sec); border-radius: 15px; padding: 20px; margin-bottom: 15px; display: none; } /* Скрыто до нажатия */
         .btn-main { width: 100%; background: var(--btn); color: white; border: none; padding: 15px; border-radius: 12px; font-size: 16px; font-weight: bold; margin-bottom: 10px; cursor: pointer; }
-        .st-item { display: flex; justify-content: space-between; padding: 15px; background: var(--sec); border-radius: 10px; margin-bottom: 8px; border-left: 5px solid var(--btn); }
-        h2 { margin-top: 0; }
-        .active { display: block !important; } /* Класс для показа блоков */
+        .card { background: var(--sec); border-radius: 15px; padding: 20px; display: none; margin-top: 10px; }
+        .st-item { display: flex; justify-content: space-between; padding: 12px; background: white; border-radius: 10px; margin-bottom: 8px; color: #333; }
+        .active { display: block !important; }
     </style>
 </head>
 <body>
 
-    <h2 id="title">Кабінет</h2>
+    <div id="admin-view" style="display:none;">
+        <h3>Панель вчителя 👨‍🏫</h3>
+        <button class="btn-main" onclick="tg.sendData('admin_add')">➕ Додати учня</button>
+        <button class="btn-main" onclick="showSection('st-list-card')">📋 Список учнів</button>
+        <button class="btn-main" onclick="tg.sendData('admin_marks')">✅ Відмітити заняття</button>
+        <button class="btn-main" onclick="showSection('balances-card')">💰 Баланси</button>
 
-    <div id="nav-buttons">
-        <button class="btn-main" onclick="showSection('balance-section')">💰 Мій Баланс</button>
-        <button class="btn-main" onclick="showSection('schedule-section')">📅 Мій Розклад</button>
-        <div id="admin-only" style="display:none;">
-            <button class="btn-main" style="background:#31b545;" onclick="showSection('admin-section')">👨‍🏫 Список учнів</button>
+        <div id="st-list-card" class="card">
+            <h4>Ваші учні:</h4>
+            <div id="list-container"></div>
+            <button class="btn-main" style="background:gray" onclick="hideAll()">Назад</button>
+        </div>
+
+        <div id="balances-card" class="card">
+            <h4>Фінансовий звіт:</h4>
+            <div id="balance-container"></div>
+            <button class="btn-main" style="background:gray" onclick="hideAll()">Назад</button>
         </div>
     </div>
 
-    <div id="balance-section" class="card">
-        <h3>Ваш баланс:</h3>
-        <h1 id="bal-val" style="color:#31b545">0 ₴</h1>
-        <button class="btn-main" onclick="back()">Назад</button>
-    </div>
-
-    <div id="schedule-section" class="card">
-        <h3>Ваш розклад:</h3>
-        <div id="sched-list"></div>
-        <button class="btn-main" onclick="back()">Назад</button>
-    </div>
-
-    <div id="admin-section" class="card">
-        <h3>Учні:</h3>
-        <div id="st-list"></div>
-        <button class="btn-main" onclick="back()">Назад</button>
+    <div id="user-view" style="display:none;">
+        <h2 id="u-name">Привіт!</h2>
+        <div class="card active">
+            <small>Ваш баланс:</small>
+            <h1 id="u-bal" style="color:#31b545; margin:10px 0;">0 ₴</h1>
+        </div>
+        <button class="btn-main" onclick="tg.sendData('my_schedule')">📅 Мій розклад</button>
+        <button class="btn-main" onclick="tg.sendData('action_topup')">💳 Поповнити баланс</button>
     </div>
 
     <script>
         const tg = window.Telegram.WebApp;
         tg.expand();
         const params = new URLSearchParams(window.location.search);
-
-        // 1. Сразу распределяем данные по вкладкам
         const role = params.get('role');
+
         if (role === 'admin') {
-            document.getElementById('admin-only').style.display = 'block';
+            document.getElementById('admin-view').style.display = 'block';
             const data = JSON.parse(decodeURIComponent(params.get('data') || "[]"));
-            const list = document.getElementById('st-list');
+            
+            const listCont = document.getElementById('list-container');
+            const balCont = document.getElementById('balance-container');
+
             data.forEach(s => {
+                // Список для управления
                 const div = document.createElement('div');
                 div.className = 'st-item';
-                div.innerHTML = `<span>${s.n}</span><b>${s.b}₴</b>`;
-                // Только тут мы можем оставить закрытие, если хотим выбрать ученика в боте
-                div.onclick = () => tg.sendData('edit_' + s.n); 
-                list.appendChild(div);
+                div.innerHTML = `<span>${s.n}</span> <small>➡️</small>`;
+                div.onclick = () => tg.sendData('edit_' + s.n);
+                listCont.appendChild(div);
+
+                // Список балансов
+                const bDiv = document.createElement('div');
+                bDiv.className = 'st-item';
+                bDiv.innerHTML = `<span>${s.n}</span> <b>${s.b} ₴</b>`;
+                balCont.appendChild(bDiv);
             });
+        } else {
+            document.getElementById('user-view').style.display = 'block';
+            document.getElementById('u-name').innerText = "Кабінет: " + params.get('name');
+            document.getElementById('u-bal').innerText = params.get('bal') + " ₴";
         }
 
-        document.getElementById('bal-val').innerText = (params.get('bal') || "0") + " ₴";
-        
-        const sched = params.get('sched');
-        if (sched) {
-            const sList = document.getElementById('sched-list');
-            sched.split('|').forEach(s => {
-                const item = document.createElement('div');
-                item.style.padding = "10px 0";
-                item.innerText = "🔹 " + s;
-                sList.appendChild(item);
-            });
-        }
-
-        // 2. ФУНКЦИИ ПЕРЕКЛЮЧЕНИЯ (БЕЗ ЗАКРЫТИЯ!)
         function showSection(id) {
-            document.getElementById('nav-buttons').style.display = 'none';
-            document.querySelectorAll('.card').forEach(c => c.style.display = 'none');
+            hideAll();
             document.getElementById(id).style.display = 'block';
         }
 
-        function back() {
+        function hideAll() {
             document.querySelectorAll('.card').forEach(c => c.style.display = 'none');
-            document.getElementById('nav-buttons').style.display = 'block';
+            // Для родителя баланс всегда виден
+            if (role !== 'admin') document.querySelector('#user-view .card').style.display = 'block';
         }
     </script>
 </body>
